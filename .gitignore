@@ -1,0 +1,5 @@
+/uploads
+/processed
+/node_modules
+/public
+.env
