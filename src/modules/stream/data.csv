@@ -1,0 +1,11 @@
+transaction_id,date,description,category,amount,type
+TXN1001,2026-11-01,Grocery Store,Groceries,1250.5,debit
+TXN1002,2026-11-02,Monthly Salary,Income,45000.0,credit
+TXN1003,2026-11-03,Coffee Shop,Food,180.0,debit
+TXN1004,2026-11-05,Electricity Bill,Utilities,950.75,debit
+TXN1005,2026-11-07,Online Shopping,Shopping,2199.0,debit
+TXN1006,2026-11-10,Freelance Payment,Income,8000.0,credit
+TXN1007,2026-11-12,Restaurant,Food,760.0,debit
+TXN1008,2026-11-15,Mobile Recharge,Utilities,299.0,debit
+TXN1009,2026-11-18,Fuel Station,Transport,1500.0,debit
+TXN1010,2026-11-20,Refund,Shopping,499.0,credit
