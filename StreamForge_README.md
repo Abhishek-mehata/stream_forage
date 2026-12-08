@@ -68,23 +68,23 @@ By completing StreamForge, you should be able to explain and demonstrate:
 ### Must-have features
 
 #### A. REST API
-- Upload a CSV file.
+- Upload a CSV file. ✅
 - List processing jobs.
-- Get one job by ID.
+- Get one job by ID. ✅
 - Cancel a queued job.
 - Download a completed output file.
 - Get overall, liveness, readiness, and worker health.
 
 #### B. Streaming file processing
-- Read input incrementally.
-- Parse CSV rows incrementally.
-- Validate required fields.
-- Normalize values.
-- Calculate summary statistics.
-- Write valid rows to an output CSV.
-- Count invalid rows and record a bounded sample of validation errors.
-- Use `pipeline()` or `stream/promises` `pipeline()` for correct error handling.
-- Do not use `readFile()` to load the entire large CSV into memory.
+- Read input incrementally. ✅
+- Parse CSV rows  incrementally. ✅
+- Validate required fields. ✅
+- Normalize values. ✅
+- Calculate summary statistics. ✅
+- Write valid rows to an output CSV. ✅
+- Count invalid rows and record a bounded sample of validation errors. ✅
+- Use `pipeline()` or `stream/promises` `pipeline()` for correct error handling. ✅
+- Do not use `readFile()` to load the entire large CSV into memory. ✅
 
 #### C. Job lifecycle
 Use these states:

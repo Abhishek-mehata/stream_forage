@@ -3,3 +3,9 @@
 /node_modules
 /public
 .env
+
+.env
+uploads/
+output/
+*.ndjson
+
