@@ -1,0 +1,14 @@
+
+name,email,age
+Alice,alice@gmail.com,25
+Bob,bob@yahoo.com,30
+Charlie,invalid-email,22
+David,david@gmail.com,-5
+Emma,emma@gmail.com,abc
+Frank,frank@gmail.com,0
+Grace,grace@,28
+Henry,henry@gmail.com,
+Ivy,ivy@gmail.com,19
+Jack,not-an-email,-10
+Kate,kate@gmail.com,24.5
+Leo,leo@gmail.com,35

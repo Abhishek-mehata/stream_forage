@@ -6,7 +6,7 @@ const { csvParser } = require("./csvParser");
 
 
 
-function processCSV(filePath) {
+function processCSV(filePath = "./demo.csv") {
     try {
 
         const readStream = fs.createReadStream(filePath, { encoding: "utf-8" });
@@ -35,6 +35,6 @@ function processCSV(filePath) {
     }
 }
 
-
 processCSV("./data.csv");
+
 
