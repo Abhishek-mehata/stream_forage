@@ -1,6 +1,5 @@
 const { Schema, model } = require("mongoose")
 
-
 const fileSchema = new Schema({
     originalName: {
         type: String,

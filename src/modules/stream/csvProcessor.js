@@ -7,80 +7,54 @@ const { csvParser } = require("./csvParser");
 const { csvWriter } = require("./csvWriter")
 
 
-// testing imports
-const memory = process.memoryUsage();
-
-
-const startTime = performance.now();
-
-
 // We are not using try...catch block because, stream pipeline() itself handles the 
-function processCSV(filePath, outputPath = "./output/ndjson") {
+function processCSV(filePath, outputPath = "./output/processed.ndjson") {
 
-    const absInputPath = path.resolve(filePath);
-    const absOutputPath = path.resolve(outputPath);
+    return new Promise((resolve, reject) => {
+        const absInputPath = path.resolve(filePath);
+        const absOutputPath = path.resolve(outputPath);
 
-    // ensure that output directory exists
-    fs.mkdirSync(path.dirname(absOutputPath), {
-        recursive: true
-    });
+        fs.mkdirSync(path.dirname(absOutputPath), {
+            recursive: true
+        });
+        const readStream = fs.createReadStream(absInputPath, { encoding: "utf8" });
+        const transformStream = createCSVTransform();
 
+        pipeline(
+            readStream,
+            csvParser(),
+            transformStream,
+            csvWriter(absOutputPath),
+            (error) => {
 
-    const readStream = fs.createReadStream(absInputPath, { encoding: "utf-8" });
-    const transformStream = createCSVTransform();
-
-    // pipe the read stream to the transform stream
-    pipeline(
-        readStream,
-        csvParser(),
-        transformStream,
-        csvWriter(absOutputPath),
-        (error) => {
-
-            if (error) {
-                console.log(error)
-
-
-                if (error.code === "ENOENT") {
-                    console.log("Input CSV file doesn't exist")
+                if (error) {
+                    return reject(error);
                 }
 
-                if (error.code === "ENOSPC") {
-                    console.log("Not enough disk space")
-                }
-                return;
+                resolve({
+                    outputPath: absOutputPath,
+                    stats: transformStream.stats
+                });
             }
-
-            console.log("CSV Processing Completed Successfully");
-            console.log("Processing Statistics:");
-            console.log(transformStream.stats);
-            console.log("Output saved at:", absOutputPath);
-
-            // testing
-            console.log({
-                heapUsed: (memory.heapUsed / 1024 / 1024).toFixed(2) + " MB",
-                rss: (memory.rss / 1024 / 1024).toFixed(2) + " MB"
-            });
-
-            const endTime = performance.now();
-
-            console.log(
-                "Processing Time:",
-                ((endTime - startTime) / 1000).toFixed(2),
-                "seconds"
-            );
-        },
-    )
+        );
+    });
 }
 
-// if (require.main === module) {
-//     processCSV("./users.csv", "./output/users.ndjson");
-// }
+module.exports = { processCSV }
 
+if (require.main === module) {
+    processCSV(
+        path.resolve(__dirname, "../../../large-users.csv"),
+        path.resolve(__dirname, "../../../output/large-users.ndjson")
+    )
+        .then(result => {
+            console.log("Processing completed!");
+            console.log(result);
+        })
+        .catch(error => {
+            console.error("Processing failed:", error);
+        });
+}
 
-// module.exports = { processCSV }
+// processCSV("./large-users.csv", "./output/large-users.ndjson");
 
-
-
-
-processCSV("./large-users.csv", "./output/large-users.ndjson");
