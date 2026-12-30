@@ -1,10 +1,21 @@
 // /modules/job/jobWorker.js
+
+// packages imports
+const path = require("node:path");
+
+
+// const { constants, access } = require("node:fs")
+const { constants } = require("node:fs");
+const { access } = require("node:fs/promises");
+
+// model imoprts
 const Job = require("./job.model");
 const File = require("../file/file.model");
 
+const { connectDB } = require("../config/db")
 
-const path = require("node:path");
-const { constants, access } = require("node:fs")
+// helper functions
+const { processCSV } = require("../stream/csvProcessor")
 
 async function fileExists(absPath) {
     try {
@@ -17,8 +28,13 @@ async function fileExists(absPath) {
 
 
 async function jobWorker() {
+    let job;
+
     try {
-        const job = await Job.findOneAndUpdate(
+
+        console.log(`[WORKER] Checking for pending jobs .... `)
+
+        job = await Job.findOneAndUpdate(
             { status: "pending" }, // Filter : Target
 
             // Update whatever we need to update
@@ -31,36 +47,98 @@ async function jobWorker() {
 
             // extra options
             {
-                new: true, // 	Returns the updated document
+                returnDocument: "after", // 	Returns the updated document
                 sort: { createdAt: 1 }, // Picks the oldest pending job first
             }
         );
 
         if (!job) {
             console.log("No pending jobs found");
-            return;
+            return false;
         }
+
+        console.log(`[WORKER] Pending Job claimed: ${job._id}`)
 
         const file = await File.findById(job.fileId);
 
         if (!file) {
-            console.log("Associated file not found");
-            return;
+            throw new Error("Associated file not found");
         }
+
         const storedFileName = file.storedFileName;
-        const absPath = path.resolve(__dirname, `../../../uploads/${storedFileName}`);
-        const exists = await fileExists(absPath)
+        const absFilePath = path.resolve(__dirname, `../../../uploads/${storedFileName}`);
+        const exists = await fileExists(absFilePath)
+
 
         if (!exists) {
-            console.log("File doesnot exists");
-            return;
+            throw new Error("Uploaded file does not exist");
         }
 
-        console.log(absPath)
+        const outputFileName = `${job._id}.ndjson`
+        const absOutPath = path.resolve(__dirname, `../../../output/${outputFileName}`);
+        // console.log(`Processing file: ${absOutPath}`)
+        console.log(`[WORKER] Input: ${storedFileName}`)
+        console.log(`[WORKER] Output: ${absOutPath}`);
+        
 
-    } catch (error) {
+        const result = await processCSV(absFilePath, absOutPath);
+        // console.log(stats)
+
+
+        const updatedJob = await Job.findByIdAndUpdate(
+            job._id,
+
+            {
+                $set: {
+                    status: "completed",
+                    progress: 100,
+                    completedAt: new Date(),
+                    resultFileName: outputFileName,
+                    stats: result.stats,
+                    error: null
+                }
+            },
+            {
+                // new: true,
+                returnDocument: "after",
+                runValidators: true
+            }
+        )
+
+        if (!updatedJob) {
+            throw new Error("Could not update completed job");
+        }
+
+        console.log(`Job completed: ${job._id}`)
+        return true
+    }
+    catch (error) {
         console.error("Worker error:", error);
+
+        if (job) {
+            try {
+                await Job.findByIdAndUpdate(
+                    job._id,
+                    {
+                        $set: {
+                            status: "failed",
+                            error: error.message,
+                            completedAt: new Date(),
+                            resultFileName: null
+                        }
+                    },
+                    { runValidators: true }
+                );
+
+                console.log("Job marked as failed:", job._id);
+
+            } catch (updateError) {
+                console.error("Failed to update job:", updateError);
+            }
+        }
+
+        return Boolean(job);
     }
 }
 
-module.exports = { jobWorker };
+module.exports = { jobWorker }

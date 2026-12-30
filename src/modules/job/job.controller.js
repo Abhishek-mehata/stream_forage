@@ -5,6 +5,7 @@ const path = require("node:path");
 
 const File = require("../file/file.model");
 const Job = require("./job.model");
+const { downloadJobResult } = require("./job.service");
 
 // POST /api/job/:id
 async function createJob(req, res) {
@@ -143,8 +144,52 @@ async function getSpecificJob(req, res) {
     }
 }
 
+
+async function downloadJob(req, res) {
+    try {
+        const jobId = req.params.id;
+
+        const outputPath = await downloadJobResult(jobId);
+
+        return res.download(outputPath, (error) => {
+            if (!error) {
+                return;
+            }
+
+            console.error("Job download failed:", error);
+            if (res.headersSent) {
+                res.destroy(error);
+                return;
+            }
+
+            return res.status(500).json({
+                success: false,
+                message: "Failed to download job result"
+            });
+        });
+    } catch (error) {
+        console.error("Job download error:", error);
+
+        if (error.name === "CastError") {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid job id"
+            });
+        }
+
+        const statusCode = error.statusCode || 500;
+        const message = error.statusCode ? error.message : "Internal Server Error";
+
+        return res.status(statusCode).json({
+            success: false,
+            message
+        });
+    }
+}
+
 module.exports = {
     createJob,
     getAllJobs,
-    getSpecificJob
+    getSpecificJob,
+    downloadJob
 }

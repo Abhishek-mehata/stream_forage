@@ -59,7 +59,7 @@ function fileFilter(req, file, callback) {
 const upload = multer({
     storage: storage,
     limits: {
-        fileSize: 10 * 1024 * 1024, // 10 MB
+        fileSize: 40 * 1024 * 1024, // 10 MB
         files: 1
     },
     fileFilter: fileFilter

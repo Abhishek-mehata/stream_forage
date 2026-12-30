@@ -22,6 +22,36 @@ const jobSchema = new Schema({
         max: 100
     },
 
+    // -- stats --
+    stats: {
+        totalRecords: {
+            type: Number,
+            default: 0
+        },
+        validRecords: {
+            type: Number,
+            default: 0
+        },
+        invalidRecords: {
+            type: Number,
+            default: 0
+        },
+        invalidEmails: {
+            type: Number,
+            default: 0
+        },
+        invalidAges: {
+            type: Number,
+            default: 0
+        },
+    },
+    // -- stats --
+
+    error: {
+        type: String,
+        default: null
+    },
+
     resultFileName: { // Name of the processed output file
         type: String,
         default: null
@@ -33,7 +63,8 @@ const jobSchema = new Schema({
     completedAt: {
         type: Date,
         default: null
-    }
+    },
+
 }, { timestamps: true });
 
 
